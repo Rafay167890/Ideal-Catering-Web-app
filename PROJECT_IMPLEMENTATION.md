@@ -1,4 +1,4 @@
-# Ideal Catering Karachi — Implemented Work
+# Ideal Catering — Implemented Work
 
 ## Project overview
 
