@@ -13,7 +13,7 @@ try {
 
 const port = Number(process.env.PORT || 3000);
 const whatsappNumber = (process.env.WHATSAPP_NUMBER || '923162883472').replace(/\D/g, '');
-const dataDir = path.join(__dirname, 'data');
+const dataDir = process.env.VERCEL ? '/tmp/ideal-catering' : path.join(__dirname, 'data');
 fs.mkdirSync(dataDir, { recursive: true });
 const db = new DatabaseSync(path.join(dataDir, 'ideal-catering.sqlite'));
 db.exec(`CREATE TABLE IF NOT EXISTS inquiries (
@@ -98,7 +98,17 @@ async function handler(req, res) {
   } catch { return send(res, 404, { error: 'Page not found' }); }
 }
 
-http.createServer((req, res) => handler(req, res).catch(error => {
-  console.error(error);
-  if (!res.headersSent) send(res, 500, { error: 'Something went wrong.' });
-})).listen(port, '127.0.0.1', () => console.log(`Ideal Catering preview: http://localhost:${port}`));
+async function vercelHandler(req, res) {
+  try {
+    await handler(req, res);
+  } catch (error) {
+    console.error(error);
+    if (!res.headersSent) send(res, 500, { error: 'Something went wrong.' });
+  }
+}
+
+if (require.main === module) {
+  http.createServer(vercelHandler).listen(port, '127.0.0.1', () => console.log(`Ideal Catering preview: http://localhost:${port}`));
+}
+
+module.exports = vercelHandler;
