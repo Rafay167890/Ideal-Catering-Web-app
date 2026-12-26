@@ -1,2 +1,6 @@
-import handler from '../server.js';
-export default handler;
+import { weddingPackages } from '../shared/catering-data.js';
+
+export default function handler(request, response) {
+  if (request.method !== 'GET') return response.status(405).json({ error: 'Method not allowed' });
+  return response.status(200).json(weddingPackages);
+}
