@@ -14,9 +14,9 @@ The SQLite database is created automatically at `data/ideal-catering.sqlite`. Ke
 
 ### Vercel
 
-Import the GitHub repository in Vercel and use the default Node.js settings. The repository includes `api/index.js` and `vercel.json` so the Node server and static frontend are served through a serverless function. Configure `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (optional), `SITE_URL`, and `WHATSAPP_NUMBER` (optional) in the Vercel project environment settings.
+Import the GitHub repository in Vercel and use the Other preset with `public` as the output directory. Vercel serves HTML, CSS, JavaScript and images from the public directory; separate files in `api/` serve the API endpoints. Configure `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` (optional), `SITE_URL`, `WHATSAPP_NUMBER`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` in Vercel project environment settings. Run `supabase-schema.sql` in the Supabase SQL Editor to create the persistent enquiries table.
 
-Vercel's filesystem is ephemeral. SQLite enquiries may be lost when a function instance is replaced or redeployed, so use a managed persistent database for production enquiries. On Vercel, SQLite is stored temporarily in `/tmp`.
+Vercel's function filesystem is ephemeral, so production bookings use Supabase rather than SQLite. The Supabase service role key is read only by the backend function and must never be included in frontend code.
 
 ### Persistent Node host
 

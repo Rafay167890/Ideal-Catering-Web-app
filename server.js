@@ -13,15 +13,21 @@ try {
 
 const port = Number(process.env.PORT || 3000);
 const whatsappNumber = (process.env.WHATSAPP_NUMBER || '923162883472').replace(/\D/g, '');
-const dataDir = process.env.VERCEL ? '/tmp/ideal-catering' : path.join(__dirname, 'data');
-fs.mkdirSync(dataDir, { recursive: true });
-const db = new DatabaseSync(path.join(dataDir, 'ideal-catering.sqlite'));
-db.exec(`CREATE TABLE IF NOT EXISTS inquiries (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL, phone TEXT NOT NULL, event_date TEXT NOT NULL,
-  event_type TEXT NOT NULL, guests INTEGER NOT NULL, area TEXT NOT NULL,
-  details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);`);
+const supabaseUrl = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const useSupabase = Boolean(supabaseUrl && supabaseKey);
+let db = null;
+if (!process.env.VERCEL) {
+  const dataDir = path.join(__dirname, 'data');
+  fs.mkdirSync(dataDir, { recursive: true });
+  db = new DatabaseSync(path.join(dataDir, 'ideal-catering.sqlite'));
+  db.exec(`CREATE TABLE IF NOT EXISTS inquiries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL, phone TEXT NOT NULL, event_date TEXT NOT NULL,
+    event_type TEXT NOT NULL, guests INTEGER NOT NULL, area TEXT NOT NULL,
+    details TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );`);
+}
 
 const menu = [
   { id: 'biryani', name: 'Chicken Biryani', category: 'Signature', price: 450, unit: 'per person', description: 'Karachi-style chicken biryani layered with fragrant basmati rice and warm whole spices. Savoury, aromatic and gently spicy; served with cooling raita.', includes: 'Chicken, long-grain basmati rice, fried onion, whole spices and raita.', taste: 'Fragrant and savoury with a warming medium spice; raita adds a cool, tangy balance.', image: 'https://images.unsplash.com/photo-1666190092689-e3968aa0c32c?auto=format&fit=crop&w=1000&q=82', imageAlt: 'Pakistani chicken biryani served in a generous daawat tray' },
@@ -52,7 +58,7 @@ async function readJson(req) {
 }
 async function handler(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true, database: 'connected', aiConfigured: Boolean(process.env.OPENROUTER_API_KEY) });
+  if (req.method === 'GET' && url.pathname === '/api/health') return send(res, 200, { ok: true, database: process.env.VERCEL && !useSupabase ? 'needs-configuration' : 'connected', aiConfigured: Boolean(process.env.OPENROUTER_API_KEY) });
   if (req.method === 'GET' && url.pathname === '/api/config') return send(res, 200, { whatsappNumber });
   if (req.method === 'GET' && url.pathname === '/api/menu') return send(res, 200, menu);
   if (req.method === 'GET' && url.pathname === '/api/wedding-packages') return send(res, 200, weddingPackages);
@@ -65,8 +71,18 @@ async function handler(req, res) {
         return send(res, 400, { error: 'Please complete all required fields. Guest count should be between 10 and 5,000.' });
       }
       if (!/^[+\d\s()-]{8,20}$/.test(phone.trim())) return send(res, 400, { error: 'Please enter a valid phone number.' });
+      const inquiry = { name: name.trim().slice(0,100), phone: phone.trim(), event_date: eventDate, event_type: eventType.trim().slice(0,80), guests: count, area: area.trim().slice(0,120), details: details.trim() };
+      if (process.env.VERCEL) {
+        if (!useSupabase) return send(res, 503, { error: 'Online booking storage is not configured yet. Please contact us on WhatsApp.' });
+        const response = await fetch(`${supabaseUrl}/rest/v1/inquiries?select=id`, {
+          method: 'POST', headers: { apikey: supabaseKey, Authorization: `Bearer ${supabaseKey}`, 'Content-Type': 'application/json', Prefer: 'return=representation' }, body: JSON.stringify(inquiry)
+        });
+        const rows = await response.json();
+        if (!response.ok || !Array.isArray(rows) || !rows[0]?.id) throw new Error('Could not save the enquiry to the online database.');
+        return send(res, 201, { ok: true, reference: `IC-${String(rows[0].id).padStart(5, '0')}`, message: 'Your catering request has been saved.' });
+      }
       const result = db.prepare('INSERT INTO inquiries (name,phone,event_date,event_type,guests,area,details) VALUES (?,?,?,?,?,?,?)')
-        .run(name.trim().slice(0,100), phone.trim(), eventDate, eventType.trim().slice(0,80), count, area.trim().slice(0,120), details.trim());
+        .run(inquiry.name, inquiry.phone, inquiry.event_date, inquiry.event_type, inquiry.guests, inquiry.area, inquiry.details);
       return send(res, 201, { ok: true, reference: `IC-${String(result.lastInsertRowid).padStart(5, '0')}`, message: 'Your catering request has been saved.' });
     } catch (error) { return send(res, 400, { error: error.message || 'Could not save this request.' }); }
   }

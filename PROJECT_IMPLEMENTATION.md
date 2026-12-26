@@ -33,16 +33,18 @@ Ideal Catering Karachi ke customers ke liye responsive catering website aur MVP 
 
 | File | Kaam |
 |---|---|
-| `server.js` | Node.js HTTP backend; menu aur wedding-package APIs; enquiry validation/save; SQLite database; OpenRouter chat; WhatsApp public configuration; frontend static files serve karta hai. |
+| `server.js` | Node.js backend handler; menu aur wedding-package APIs; enquiry validation/save; local SQLite / Vercel ke liye Supabase REST; OpenRouter chat; WhatsApp configuration; local preview ke static files serve karta hai. |
 | `public/index.html` | Website ka page structure: hero, About Us, food menu, wedding packages, booking form, WhatsApp button, AI chat aur footer. |
 | `public/styles.css` | Responsive design, typography, card layouts, image frames, modal, warm ivory/maroon/terracotta/gold colour theme aur chat/WhatsApp button styling. |
 | `public/app.js` | Menu/package APIs se data load karta hai; dish detail modal; wedding package selection ko booking form se jorta hai; enquiry submit karta hai; AI chat chalata hai; WhatsApp link set karta hai. |
 | `public/images/ideal-catering-logo.png` | User ka original transparent Ideal Catering logo. |
+| `api/health.js`, `api/config.js`, `api/menu.js`, `api/wedding-packages.js`, `api/inquiries.js`, `api/chat.js` | Vercel par har backend endpoint ke liye serverless function entry points. |
 | `package.json` | App metadata aur `npm start` command. Node.js 22.5 ya naya version required hai. |
 | `.env.example` | OpenRouter key/model, website URL, WhatsApp number aur port ke liye environment-variable template. |
+| `supabase-schema.sql` | Vercel par catering enquiries ko permanently save karne ke liye Supabase table schema. |
 | `.gitignore` | Local `.env`, database files aur runtime dependencies ko version control se exclude karta hai. |
 | `README.md` | Local run, API endpoints, database aur deployment setup instructions. |
-| `data/ideal-catering.sqlite` | Runtime par automatically create hone wali SQLite database; catering enquiries yahan persist hoti hain. Folder Git se ignored hai. |
+| `data/ideal-catering.sqlite` | Local development database; Vercel production mein enquiries Supabase par persist hoti hain. Folder Git se ignored hai. |
 | `PROJECT_IMPLEMENTATION.md` | Yeh implementation aur file-map documentation. |
 
 ## API endpoints
@@ -63,5 +65,5 @@ Node.js 22.5+ install karke project folder mein `npm start` chalayein, phir brow
 - Local preview is waqt `http://localhost:3000` par chal raha hai. Yeh address isi computer par kaam karta hai; phone ya internet se access ke liye public deployment zaroori hai.
 - Public hosting par abhi deploy nahi hua, kyunki hosting account connected nahi hai.
 - Chatbot ko live OpenRouter jawab dene ke liye `.env` mein `OPENROUTER_API_KEY` set karna hoga. Key frontend mein expose nahi hoti.
-- Hosting mein SQLite `data` folder ke liye persistent disk configure karni hogi. Multiple server instances ke liye managed database use karein.
+- Vercel par Supabase project bana kar `supabase-schema.sql` run karein, phir `SUPABASE_URL` aur `SUPABASE_SERVICE_ROLE_KEY` environment variables set karein. Vercel ka `/tmp` storage durable nahi hota.
 - Wedding package prices sample totals hain; customer orders accept karne se pehle actual business pricing verify/update karein.
