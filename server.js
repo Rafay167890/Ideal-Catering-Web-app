@@ -1,7 +1,6 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -22,6 +21,9 @@ const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const useSupabase = Boolean(supabaseUrl && supabaseKey);
 let db = null;
 if (!process.env.VERCEL) {
+  // SQLite is only for local development. Do not load node:sqlite in Vercel's
+  // serverless runtime; production inquiries use the hosted Supabase REST API.
+  const { DatabaseSync } = await import('node:sqlite');
   const dataDir = path.join(__dirname, 'data');
   fs.mkdirSync(dataDir, { recursive: true });
   db = new DatabaseSync(path.join(dataDir, 'ideal-catering.sqlite'));
