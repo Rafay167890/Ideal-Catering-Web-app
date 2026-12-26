@@ -1,7 +1,11 @@
-const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
-const { DatabaseSync } = require('node:sqlite');
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 // Read local .env without adding a runtime dependency.
 try {
@@ -123,8 +127,8 @@ async function vercelHandler(req, res) {
   }
 }
 
-if (require.main === module) {
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   http.createServer(vercelHandler).listen(port, '127.0.0.1', () => console.log(`Ideal Catering preview: http://localhost:${port}`));
 }
 
-module.exports = vercelHandler;
+export default vercelHandler;

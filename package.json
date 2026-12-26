@@ -1,6 +1,7 @@
 {
   "name": "ideal-catering-karachi",
   "version": "1.0.0",
+  "type": "module",
   "private": true,
   "description": "Ideal Catering Karachi customer ordering MVP",
   "main": "server.js",
