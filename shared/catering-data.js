@@ -9,6 +9,6 @@ export const menu = [
 
 export const weddingPackages = [
   { id: 'mehndi', title: 'Mehndi / Mayoon', subtitle: 'Colourful, lively and made for a long evening with family.', dishes: ['Chicken Biryani', 'BBQ Platter', 'Gulab Jamun'], price: 1480, eventType: 'Mehndi / Mayoon', note: 'A fragrant main, smoky grill favourites and a sweet finish.' },
-  { id: 'shaadi', title: 'Shaadi', subtitle: 'A generous classic daawat for the main celebration.', dishes: ['Chicken Biryani', 'Chicken Karahi', 'BBQ Platter', 'Shahi Kheer'], price: 2170, eventType: 'Wedding / Shaadi', note: 'Biryani, rich karahi, BBQ and creamy kheer for the table.' },
+  { id: 'shaadi', title: 'Wedding', subtitle: 'A generous classic daawat for the main celebration.', dishes: ['Chicken Biryani', 'Chicken Karahi', 'BBQ Platter', 'Shahi Kheer'], price: 2170, eventType: 'Wedding', note: 'Biryani, rich karahi, BBQ and creamy kheer for the table.' },
   { id: 'valima', title: 'Valima', subtitle: 'A warm, elegant spread to welcome everyone to the table.', dishes: ['Chicken Biryani', 'Beef Qorma', 'BBQ Platter', 'Gulab Jamun'], price: 2080, eventType: 'Valima', note: 'Aromatic biryani, rich beef qorma, BBQ and gulab jamun.' }
 ];
